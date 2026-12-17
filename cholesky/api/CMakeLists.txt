@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.16)
+project(llt_device_api LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(SOC_VERSION "ascend910b3")
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}" CACHE PATH "CANN toolkit path")
+include("${ASCEND_CANN_PACKAGE_PATH}/compiler/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+
+set(LLT_PROJECT "${CMAKE_CURRENT_SOURCE_DIR}/../tuned/mix8192" CACHE PATH "Built mixed solver")
+get_filename_component(LLT_PROJECT "${LLT_PROJECT}" REALPATH)
+set(LLT_BUILD "${LLT_PROJECT}/build")
+if(NOT EXISTS "${LLT_BUILD}/lib/libllt_kernels.a" OR NOT EXISTS "${LLT_PROJECT}/llt_precise.hpp")
+    message(FATAL_ERROR "Build the selected mixed solver with scripts/remote_build.sh first")
+endif()
+file(STRINGS "${LLT_BUILD}/CMakeCache.txt" TRACE_OPTION REGEX "^LLT_TRACE_PHASES:BOOL=")
+if(NOT TRACE_OPTION STREQUAL "LLT_TRACE_PHASES:BOOL=OFF")
+    message(FATAL_ERROR "This adapter needs a release solver, LLT_TRACE_PHASES=OFF")
+endif()
+
+ascendc_library(llt_io STATIC lower_copy.cpp)
+ascendc_include_directories(llt_io PRIVATE "${ASCEND_CANN_PACKAGE_PATH}/include")
+ascendc_compile_options(llt_io PRIVATE "-Wno-deprecated-declarations")
+add_library(llt_device_api INTERFACE)
+target_include_directories(llt_device_api INTERFACE
+    "${CMAKE_CURRENT_SOURCE_DIR}" "${LLT_PROJECT}" "${LLT_BUILD}/include/llt_kernels")
+target_link_libraries(llt_device_api INTERFACE llt_io
+    "${LLT_BUILD}/lib/libllt_kernels.a" "${LLT_BUILD}/libllt_tiling.a")
+add_executable(llt_device_check check.cpp)
+target_link_libraries(llt_device_check PRIVATE llt_device_api)

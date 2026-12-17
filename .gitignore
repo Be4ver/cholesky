@@ -1,0 +1,9 @@
+**/build/
+**/build-*/
+**/input/
+**/output/
+*.bin
+*.pyc
+__pycache__/
+.device.lock
+/local-*/
