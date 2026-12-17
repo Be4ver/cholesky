@@ -13,6 +13,17 @@
 
 从仓库根目录执行 `bash build.sh`，然后运行 `bash build_api.sh`。第二个脚本分别构建通用检查程序 `cholesky/api/build/llt_device_check` 和两个 8192 专用检查程序 `cholesky/api8192/build-{dense8192,peak}/llt_direct_check`。调用方需先初始化 ACL 上下文和流，持有设备输入、输出和工作空间，直到流上工作完成。三块内存不能重叠，工作空间至少 32 字节对齐。
 
+构建完成后，可在仓库根目录验证适配器。在同一个 shell 中加载 CANN，并让 Python 找到驱动库。
+
+```bash
+source /usr/local/Ascend/ascend-toolkit/set_env.sh
+export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:${LD_LIBRARY_PATH:-}
+export OPENBLAS_NUM_THREADS=8 OMP_NUM_THREADS=8
+python3 test_api.py --device 0 --tmp /dev/shm
+```
+
+[检查脚本](../test_api.py) 在 512 阶验证连续接口的行距间隙和填充接口，在 8192 阶交替提交项目正定矩阵和单位矩阵。正定矩阵的输入上三角填入 NaN，以检测意外使用。此项检查的样本独立于设备基准表。
+
 ## 1 至 8192 阶
 
 下游 CMake 用 `add_subdirectory` 加入 [api](api/)，链接 `llt_device_api`。该接口默认选择 `tuned/mix8192`。下面的 `a` 和 `l` 是设备上的 FP32 指针，`lda` 和 `ldl` 均以元素计，至少为 `n`。示例中的 `check` 表示调用方的 ACL 错误检查函数。

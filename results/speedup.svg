@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 519" width="940" height="519" role="img" aria-label="混合精度 Cholesky · 固定 20 个 AIC">
+<rect width="100%" height="100%" rx="12" fill="#f7fafb"/>
+<g font-family="Arial, Microsoft YaHei, sans-serif" fill="#193044">
+<text x="28" y="38" font-size="22" font-weight="700" fill="#193044" text-anchor="start">混合精度 Cholesky · 固定 20 个 AIC</text>
+<text x="910" y="38" font-size="15" font-weight="400" fill="#506779" text-anchor="end">设备耗时中位数  ·  μs</text>
+<text x="89" y="81" font-size="15" font-weight="400" fill="#53677a" text-anchor="end">阶数</text>
+<text x="205" y="81" font-size="15" font-weight="400" fill="#53677a" text-anchor="end">优化前</text>
+<text x="325" y="81" font-size="15" font-weight="400" fill="#53677a" text-anchor="end">优化后</text>
+<text x="911" y="81" font-size="15" font-weight="400" fill="#53677a" text-anchor="end">加速比</text>
+<path d="M423 93V467" stroke="#deE5e9"/>
+<text x="423" y="81" font-size="14" font-weight="400" fill="#506779" text-anchor="middle">0.5×</text>
+<path d="M554 93V467" stroke="#8596a5"/>
+<text x="554" y="81" font-size="14" font-weight="400" fill="#506779" text-anchor="middle">1.0×</text>
+<path d="M685 93V467" stroke="#deE5e9"/>
+<text x="685" y="81" font-size="14" font-weight="400" fill="#506779" text-anchor="middle">1.5×</text>
+<path d="M816 93V467" stroke="#deE5e9"/>
+<text x="816" y="81" font-size="14" font-weight="400" fill="#506779" text-anchor="middle">2.0×</text>
+<text x="89" y="125" font-size="18" font-weight="400" fill="#193044" text-anchor="end">128</text>
+<text x="205" y="125" font-size="18" font-weight="400" fill="#193044" text-anchor="end">46.32</text>
+<text x="325" y="125" font-size="18" font-weight="400" fill="#193044" text-anchor="end">90.87</text>
+<path d="M554 119H425.55" stroke="#b94625" stroke-width="7"/>
+<circle cx="425.55" cy="119" r="6" fill="#b94625"/>
+<text x="911" y="125" font-size="17" font-weight="700" fill="#b94625" text-anchor="end">0.510×</text>
+<text x="89" y="177" font-size="18" font-weight="400" fill="#193044" text-anchor="end">256</text>
+<text x="205" y="177" font-size="18" font-weight="400" fill="#193044" text-anchor="end">78.90</text>
+<text x="325" y="177" font-size="18" font-weight="400" fill="#193044" text-anchor="end">111.12</text>
+<path d="M554 171H478.03" stroke="#b94625" stroke-width="7"/>
+<circle cx="478.03" cy="171" r="6" fill="#b94625"/>
+<text x="911" y="177" font-size="17" font-weight="700" fill="#b94625" text-anchor="end">0.710×</text>
+<text x="89" y="229" font-size="18" font-weight="400" fill="#193044" text-anchor="end">512</text>
+<text x="205" y="229" font-size="18" font-weight="400" fill="#193044" text-anchor="end">136.64</text>
+<text x="325" y="229" font-size="18" font-weight="400" fill="#193044" text-anchor="end">162.98</text>
+<path d="M554 223H511.66" stroke="#b94625" stroke-width="7"/>
+<circle cx="511.66" cy="223" r="6" fill="#b94625"/>
+<text x="911" y="229" font-size="17" font-weight="700" fill="#b94625" text-anchor="end">0.838×</text>
+<text x="89" y="281" font-size="18" font-weight="400" fill="#193044" text-anchor="end">1024</text>
+<text x="205" y="281" font-size="18" font-weight="400" fill="#193044" text-anchor="end">256.56</text>
+<text x="325" y="281" font-size="18" font-weight="400" fill="#193044" text-anchor="end">266.04</text>
+<path d="M554 275H544.66" stroke="#b94625" stroke-width="7"/>
+<circle cx="544.66" cy="275" r="6" fill="#b94625"/>
+<text x="911" y="281" font-size="17" font-weight="700" fill="#b94625" text-anchor="end">0.964×</text>
+<text x="89" y="333" font-size="18" font-weight="400" fill="#193044" text-anchor="end">2048</text>
+<text x="205" y="333" font-size="18" font-weight="400" fill="#193044" text-anchor="end">507.13</text>
+<text x="325" y="333" font-size="18" font-weight="400" fill="#193044" text-anchor="end">490.19</text>
+<path d="M554 327H563.05" stroke="#007969" stroke-width="7"/>
+<circle cx="563.05" cy="327" r="6" fill="#007969"/>
+<text x="911" y="333" font-size="17" font-weight="700" fill="#007969" text-anchor="end">1.035×</text>
+<text x="89" y="385" font-size="18" font-weight="400" fill="#193044" text-anchor="end">4096</text>
+<text x="205" y="385" font-size="18" font-weight="400" fill="#193044" text-anchor="end">1001.93</text>
+<text x="325" y="385" font-size="18" font-weight="400" fill="#193044" text-anchor="end">929.64</text>
+<path d="M554 379H574.37" stroke="#007969" stroke-width="7"/>
+<circle cx="574.37" cy="379" r="6" fill="#007969"/>
+<text x="911" y="385" font-size="17" font-weight="700" fill="#007969" text-anchor="end">1.078×</text>
+<text x="89" y="437" font-size="18" font-weight="400" fill="#193044" text-anchor="end">8192</text>
+<text x="205" y="437" font-size="18" font-weight="400" fill="#193044" text-anchor="end">3299.91</text>
+<text x="325" y="437" font-size="18" font-weight="400" fill="#193044" text-anchor="end">1895.99</text>
+<path d="M554 431H748.0" stroke="#007969" stroke-width="7"/>
+<circle cx="748.0" cy="431" r="6" fill="#007969"/>
+<text x="911" y="437" font-size="17" font-weight="700" fill="#007969" text-anchor="end">1.740×</text>
+<text x="28" y="499" font-size="14" font-weight="400" fill="#53677a" text-anchor="start">加速比 = 优化前耗时 / 优化后耗时。小于 1 表示变慢，大于 1 表示加快。</text>
+</g></svg>

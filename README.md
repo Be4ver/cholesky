@@ -2,7 +2,15 @@
 
 在 Ascend 910B3 上将实对称正定矩阵 $A$ 分解为 $LL^\mathsf{T}$。输入和因子均为 FP32。通用版支持 1 至 8192 阶，两个 8192 阶专用版分别面向连续矩阵和只消费下三角的应用。
 
-[算子源码](cholesky/) · [C++ 接口](cholesky/README.md) · [测试程序](benchmark.py)
+[性能报告](REPORT.md) · [交互报告下载](results/report.html) · [算子源码](cholesky/) · [C++ 接口](cholesky/README.md) · [测试程序](benchmark.py)
+
+## 实测摘要
+
+同一张 Ascend 910B3 上，8192 阶通用混合版将设备中位时间由 3299.91 μs 降至 1895.99 μs，固定 20 核加速 **1.740×**。专用版 peak 为 1880.10 μs，连续布局 dense8192 为 1975.12 μs。固定 20 核的通用版在 128 至 1024 阶变慢。全部 212 份进程输出通过项目因子、FP64 分解和重构残差检查。
+
+![设备耗时对比](results/speedup.svg)
+
+[完整报告](REPORT.md) 列出分位数、按阶选核、纯 FP32 对照和最大误差。下载 [独立 HTML](results/report.html) 并在本地打开，可切换配置、点击阶数查看逐轮数据。
 
 ## 选择实现
 
@@ -23,6 +31,7 @@
 bash build.sh
 bash run.sh --device 0 --out local-run --tmp /dev/shm
 python3 summarize.py local-run
+python3 plot.py local-run
 ```
 
 - `build.sh` 编译六个项目并运行各自的调度测试。用 `LLT_JOBS=4` 控制编译并发。

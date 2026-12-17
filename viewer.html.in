@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cholesky 设备性能 · Ascend 910B3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#112d40;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1136px;padding:36px 28px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.22;margin:8px 0 6px;letter-spacing:-.7px}h2{font-size:20px;margin:0 0 10px}p{margin:6px 0;color:#42596c}
+.tag{color:#0a7268;letter-spacing:1.7px;font-size:13px;font-weight:700}section{background:white;border:1px solid #dce4ea;border-radius:12px;margin:20px 0;padding:22px}
+.controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.choices{background:#eaf0f3;border-radius:8px;padding:4px;display:flex;flex-wrap:wrap;gap:2px}
+button{font:inherit;font-size:14px;font-weight:600;border:0;color:#33516a;cursor:pointer;border-radius:6px;background:none;padding:7px 13px}
+button:hover{background:#e2edef}button[aria-pressed=true]{background:#103449;color:white}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{padding:9px 12px;border-bottom:1px solid #e7edef}th{color:#476171;font-size:13px;font-weight:500}
+th:first-child,td:first-child{text-align:left}tr.selected{background:#edf8f6}tr[data-n]{cursor:pointer}tr[data-n]:hover{background:#f2f7fb}td button{padding:1px 5px;color:#025e71;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.up{color:#007162}.down{color:#ab3e1d}.bar{width:21%;min-width:120px}.rail{position:relative;height:18px;background:linear-gradient(to right,transparent 33.1%,#899baa 33.1%,#899baa 33.8%,transparent 33.8%)}.rail i{position:absolute;top:6px;display:block;height:6px;background:currentColor;border-radius:2px}
+small,.note{font-size:13px;color:#516777}.note{margin:12px 0 0}#lead{font-size:16px;margin:13px 0 10px;color:#173d50}#detail td{padding-top:8px;padding-bottom:8px}
+#chart{width:100%;min-width:520px;display:block}#detail{font-size:14px}footer{font-size:14px;padding-bottom:18px}
+@media(max-width:640px){main{padding:20px 10px}section{padding:14px}td,th{padding:7px 8px}.bar{display:none}button{font-size:13px;padding:5px 8px}}
+@media print{body{background:white}main{padding:0}section{break-inside:avoid;padding:10px}.choices{display:none}td,th{padding:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="tag">ASCEND 910B3　 /　 FP32　 /　 ACL EVENT</div>
+<h1>Cholesky 分解设备耗时</h1><p>原生 FP32 正定矩阵 · 种子 149 · 单矩阵下三角因子</p></div>
+<div id="count" class="tag"></div></header>
+<section>
+<div class="controls"><h2>优化前后对比</h2><div class="choices" id="select" aria-label="对比方式">
+<button data-pair="fixed" aria-pressed="true">混合精度 · 20 核</button><button data-pair="auto" aria-pressed="false">混合精度 · 按阶选核</button><button data-pair="pure" aria-pressed="false">纯 FP32 · 20 核</button></div></div>
+<p id="lead" aria-live="polite"></p>
+<div class="scroll"><table id="all"><thead><tr><th>阶数</th><th>优化前 μs</th><th>优化后 μs</th><th>优化后 AIC</th><th>加速比</th><th class="bar" style="text-align:center">变慢　│　加快</th><th>耗时变化</th><th>更快轮次</th></tr></thead><tbody></tbody></table></div>
+<p class="note">选中阶数可查看逐轮结果。加速比为优化前 P50 除以优化后 P50。耗时变化为负表示节省时间。每轮分别比较两个进程的中位数。</p>
+</section>
+<section>
+<div class="controls"><h2 id="order"></h2><small>横线为 P10 至 P90，实心点为 P50，空心点为逐轮中位数</small></div>
+<div class="scroll"><svg id="chart" role="img" aria-label="各实现的设备耗时分布"></svg></div>
+<div class="scroll"><table id="detail"><thead><tr><th>实现</th><th>AIC</th><th>P10 μs</th><th>P50 μs</th><th>P90 μs</th><th>对 Uᵀ 最大相对误差</th><th>对 FP64 最大相对误差</th><th>重构残差</th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="layout"></p>
+</section>
+<footer><h2>测试口径</h2>
+<p>每个配置在每轮独立启动一次进程，预热 6 次，保留 41 个设备事件。128 和 256 阶各 4 轮，其余各 6 轮。各版本轮换执行顺序，合并所有有效样本计算分位数。仅计单次内核发射，包含设备端内部重算，排除数据搬运、工作区初始化和主机校验。</p>
+<p>每个进程检查最后一次输出。全部下三角元素对两组参考的相对误差均须小于 10⁻³，重构相对残差须小于 10⁻⁴，并要求元素有限、对角严格为正。表格取各轮最大误差。结果对应本次输入分布。</p>
+</footer>
+</main>
+<script>
+const D=$DATA;
+const orders=Object.keys(D), rows=Object.values(D).flatMap(d=>Object.values(d));
+let pair='fixed', chosen=orders[orders.length-1];
+const get=id=>document.getElementById(id), F=x=>x.toFixed(2), E=x=>x.toExponential(2);
+const labels={stream3:'原混合 stream3',tuned:'通用混合 tuned',final32:'原纯 FP32',ref:'优化纯 FP32',tuned_auto:'混合选核',ref_auto:'纯 FP32 选核',peak:'peak',dense:'dense8192'};
+function compare(d){
+ if(pair==='pure') return [d.final32,d.ref];
+ return [d.stream3,pair==='auto'&&d.tuned_auto?d.tuned_auto:d.tuned];
+}
+get('count').textContent=rows.reduce((s,d)=>s+d.samples,0).toLocaleString('en-US')+' 个设备事件　·　'+rows.reduce((s,d)=>s+d.rounds,0)+' 次输出校验';
+function render(){
+ let wins=0;
+ get('all').tBodies[0].innerHTML=orders.map(n=>{
+  const [a,b]=compare(D[n]), gain=b.speedup, cls=gain>1?'up':'down';
+  if(gain>1) wins++;
+  const pct=Math.min(100,Math.max(0,(gain-0.5)*100/1.5)), ref=100/3;
+  return '<tr data-n="'+n+'" class="'+(n===chosen?'selected':'')+'"><td><button aria-pressed="'+(n===chosen)+'">'+n+'</button></td><td>'+F(a.p50_us)+'</td><td>'+F(b.p50_us)+'</td><td>'+b.cores+'</td><td class="'+cls+'"><b>'+gain.toFixed(3)+'×</b></td><td class="bar '+cls+'"><div class="rail"><i style="left:'+Math.min(ref,pct)+'%;width:'+Math.abs(ref-pct)+'%"></i></div></td><td class="'+cls+'">'+(b.saved_pct<0?'+':'')+F(-b.saved_pct)+'%</td><td>'+b.faster_rounds+' / '+b.rounds+'</td></tr>';
+ }).join('');
+ get('lead').textContent=orders.length+' 个阶数中有 '+wins+' 个的设备中位耗时缩短。'+(pair==='auto'?'优化前固定 20 核，优化后对 512 至 4096 阶使用预设核数。':pair==='pure'?'比较 final32 与优化纯 FP32。':'比较 stream3 与通用混合精度版。');
+ showDetail();
+}
+function showDetail(){
+ const d=D[chosen], items=Object.entries(d), [base,after]=compare(d);
+ get('order').textContent=chosen+' 阶 · 各版本与正确性';
+ get('layout').textContent=chosen==='8192'?'peak 的行距为 8256，仅定义下三角。dense8192 使用连续存储，设备同时清零上三角。':'通用混合版与纯 FP32 版均按下三角输出验收。选核结果来自固定的预设核数。';
+ get('detail').tBodies[0].innerHTML=items.map(([v,r])=>'<tr class="'+(r===after?'selected':'')+'"><td>'+labels[v]+'</td><td>'+r.cores+'</td><td>'+F(r.p10_us)+'</td><td><b>'+F(r.p50_us)+'</b></td><td>'+F(r.p90_us)+'</td><td>'+E(r.generator_max_rel)+'</td><td>'+E(r.fp64_max_rel)+'</td><td>'+E(r.max_residual)+'</td></tr>').join('');
+ const vals=Object.values(d).flatMap(r=>[r.p10_us,r.p90_us,...r.rounds_us]);
+ const lo=Math.min(...vals), hi=Math.max(...vals), yEnd=items.length*32+15;
+ const X=t=>150+(t-lo)*660/(hi-lo), c=get('chart');
+ c.setAttribute('viewBox','0 0 950 '+(yEnd+33));
+ let svg='';
+ for(let i=0;i<=4;i++){
+  const x=150+i*165;
+  svg+='<path stroke="#dce4ea" d="M'+x+' 5V'+yEnd+'"/><text x="'+x+'" y="'+(yEnd+20)+'" font-size="13" fill="#42596c" text-anchor="middle">'+F(lo+(hi-lo)*i/4)+'</text>';
+ }
+ items.forEach(([v,r],i)=>{
+  const y=22+32*i, col=r===after?'#00796c':r===base?'#16476f':'#758e9e';
+  svg+='<g fill="'+col+'" font-size="14"><text y="'+(y+5)+'" x="4">'+labels[v]+'</text><path d="M'+X(r.p10_us)+' '+y+'H'+X(r.p90_us)+'" stroke="'+col+'" stroke-width="4"/>';
+  r.rounds_us.forEach((t,j)=>svg+='<circle cx="'+X(t)+'" cy="'+(y+(j%2===0?-6:6))+'" r="3" fill="white" stroke="'+col+'"><title>第 '+(j+1)+' 轮　'+F(t)+' μs</title></circle>');
+  svg+='<circle cx="'+X(r.p50_us)+'" cy="'+y+'" r="5"/><text x="938" text-anchor="end" y="'+(y+5)+'">'+F(r.p50_us)+' μs</text></g>';
+ });
+ c.innerHTML=svg;
+}
+get('select').addEventListener('click',e=>{
+ const key=e.target.dataset.pair;
+ if(!key) return;
+ pair=key;
+ get('select').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pair===pair));
+ render();
+});
+get('all').addEventListener('click',e=>{
+ const tr=e.target.closest('tr[data-n]');
+ if(!tr) return;
+ chosen=tr.dataset.n;
+ get('all').querySelectorAll('tr[data-n]').forEach(r=>{
+  r.classList.toggle('selected',r===tr);
+  r.querySelector('button').setAttribute('aria-pressed',r===tr);
+ });
+ showDetail();
+});
+render();
+</script>
+</body>
+</html>

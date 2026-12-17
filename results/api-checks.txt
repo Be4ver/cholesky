@@ -1,0 +1,16 @@
+Generated 512x512 FP32 A and U, seed=149, upper_nan=True
+General dense
+A_gm.bin PASS 6.687281457291252e-05
+General padded
+A_gm.bin PASS 6.687281457291252e-05
+Generated 8192x8192 FP32 A and U, seed=149, upper_nan=True
+dense8192
+L0_0.bin PASS 0.0005986577100298763
+L0_1.bin PASS 0.0
+L1_0.bin PASS 0.0006188798079329509
+L1_1.bin PASS 0.0
+peak
+L0_0.bin PASS 0.0006540409567813543
+L0_1.bin PASS 0.0
+L1_0.bin PASS 0.0006257372605161819
+L1_1.bin PASS 0.0

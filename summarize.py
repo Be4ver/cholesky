@@ -62,6 +62,7 @@ def summarize(folder):
     with (folder / "samples.csv").open() as f:
         for row in csv.DictReader(f):
             key = (int(row["n"]), row["variant"], int(row["round"]))
+            require(key in runs, f"no accuracy check for {key}")
             require(int(row["sample"]) == len(samples[key]), key)
             for col in ("cores", "position"):
                 require(int(row[col]) == runs[key][col], key)
@@ -73,6 +74,8 @@ def summarize(folder):
     for n in sorted(inputs):
         choices = variants(n)
         ranks = list(range(1, len(choices)+1))
+        missing = [(n, v, r) for r in ranks for v in choices if (n, v, r) not in runs]
+        require(not missing, f"incomplete benchmark, missing {missing}")
         for r in ranks:
             require(sorted(runs[n, v, r]["position"] for v in choices) == ranks, (n, r))
         for v, cores in choices.items():
@@ -98,7 +101,8 @@ def summarize(folder):
             summary.append(dict(n=n, variant=v, cores=cores, rounds=len(keys), **stats(all_times),
                                 baseline=base, speedup=round(ratio, 7),
                                 saved_pct=round(100*(1-1/ratio), 5), faster_rounds=wins,
-                                modes="/".join(map(str, modes)), **worst,
+                                modes="/".join(map(str, modes)),
+                                distinct_factors=len({c["factor_sha256"] for c in checks}), **worst,
                                 max_residual=max(c["residual"] for c in checks),
                                 min_diag=min(c["min_diag"] for c in checks),
                                 wrong=sum(c[t]["wrong"] for c in checks for t in ("generator", "fp64"))))
